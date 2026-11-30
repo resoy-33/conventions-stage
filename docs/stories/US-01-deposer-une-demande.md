@@ -24,36 +24,38 @@ Situation de départ — été 2027, département Informatique sauf mention. Ent
 
 Date de dépôt : 1er juin 2027, sauf mention.
 
-| # | Demande (étudiant, encadrant, dates du stage) | Décision | Règle |
-|----|------------------------------------------------|----------|-------|
-| 1 | Chahrazed, Ben Salah, 01/07 → 28/07 | Acceptée | RM-02 : 28 jours, minimum inclus |
-| 2 | Chahrazed, Ben Salah, 01/07 → 27/07 | Refusée | RM-02 : 27 jours, moins de 28 |
-| 3 | Chahrazed, Ben Salah, 01/07 → 25/08 | Acceptée | RM-02 : 56 jours, maximum inclus |
-| 4 | Chahrazed, Ben Salah, 01/07 → 26/08 | Refusée | RM-02 : 57 jours, plus de 56 |
-| 5 | Chahrazed, Ben Salah, 30/06 → 30/07 | Refusée | RM-01 : commence avant le 1er juillet |
-| 6 | Chahrazed, Ben Salah, 19/08 → 15/09 | Acceptée | RM-01 : finit le 15 septembre, inclus |
-| 7 | Chahrazed, Ben Salah, 20/08 → 16/09 | Refusée | RM-01 : finit après le 15 septembre |
-| 8 | Chahrazed, Ben Salah, 01/07 → 28/07, déposée le 16/06 | Acceptée | RM-06 : dernier jour de dépôt |
-| 9 | Chahrazed, Ben Salah, 01/07 → 28/07, déposée le 17/06 | Refusée | RM-06 : moins de 15 jours avant le début |
-| 10 | Mazen, Ben Salah, 01/07 → 28/07 | Refusée | RM-08 : 1re année |
-| 11 | Chahrazed, Jaziri, 01/07 → 28/07 | Refusée | RM-09 : encadrant d'un autre département |
-| 12 | Youssef, Ben Salah, 01/07 → 28/07 | Refusée | RM-03 : demande déjà en cours |
-| 13 | Salma, Ben Salah, 01/07 → 28/07 | Acceptée | RM-11 : la demande refusée ne compte plus |
-| 14 | Chahrazed, Gharbi, 01/07 → 28/07 | Refusée | RM-04 : encadrante complète (6) |
-| 15 | Yassine, Trabelsi, 01/07 → 28/07 | Refusée | RM-05 : déjà 4 étudiants de 2e année |
-| 16 | Chahrazed, Trabelsi, 01/07 → 28/07 | Acceptée | RM-05 : la 3e année peut prendre les 2 places restantes |
-| 17 | Sarra, Ben Salah, 05/08 → 01/09, déposée le 20/07 | Refusée | RM-07 : bloquée jusqu'au 20 juillet inclus |
-| 18 | Sarra, Ben Salah, 05/08 → 01/09, déposée le 21/07 | Acceptée | RM-07 : fin du blocage (et RM-06 : dernier jour de dépôt) |
+| # | Demande (étudiant, encadrant, dates du stage) | Décision | Règle | Code HTTP |
+|----|------------------------------------------------|----------|-------|-----------|
+| 1 | Chahrazed, Ben Salah, 01/07 → 28/07 | Acceptée | RM-02 : 28 jours, minimum inclus | 201 |
+| 2 | Chahrazed, Ben Salah, 01/07 → 27/07 | Refusée | RM-02 : 27 jours, moins de 28 | 400 |
+| 3 | Chahrazed, Ben Salah, 01/07 → 25/08 | Acceptée | RM-02 : 56 jours, maximum inclus | 201 |
+| 4 | Chahrazed, Ben Salah, 01/07 → 26/08 | Refusée | RM-02 : 57 jours, plus de 56 | 400 |
+| 5 | Chahrazed, Ben Salah, 30/06 → 30/07 | Refusée | RM-01 : commence avant le 1er juillet | 400 |
+| 6 | Chahrazed, Ben Salah, 19/08 → 15/09 | Acceptée | RM-01 : finit le 15 septembre, inclus | 201 |
+| 7 | Chahrazed, Ben Salah, 20/08 → 16/09 | Refusée | RM-01 : finit après le 15 septembre | 400 |
+| 8 | Chahrazed, Ben Salah, 01/07 → 28/07, déposée le 16/06 | Acceptée | RM-06 : dernier jour de dépôt | 201 |
+| 9 | Chahrazed, Ben Salah, 01/07 → 28/07, déposée le 17/06 | Refusée | RM-06 : moins de 15 jours avant le début | 400 |
+| 10 | Mazen, Ben Salah, 01/07 → 28/07 | Refusée | RM-08 : 1re année | 400 |
+| 11 | Chahrazed, Jaziri, 01/07 → 28/07 | Refusée | RM-09 : encadrant d'un autre département | 400 |
+| 12 | Youssef, Ben Salah, 01/07 → 28/07 | Refusée | RM-03 : demande déjà en cours | 409 |
+| 13 | Salma, Ben Salah, 01/07 → 28/07 | Acceptée | RM-11 : la demande refusée ne compte plus | 201 |
+| 14 | Chahrazed, Gharbi, 01/07 → 28/07 | Refusée | RM-04 : encadrante complète (6) | 409 |
+| 15 | Yassine, Trabelsi, 01/07 → 28/07 | Refusée | RM-05 : déjà 4 étudiants de 2e année | 409 |
+| 16 | Chahrazed, Trabelsi, 01/07 → 28/07 | Acceptée | RM-05 : la 3e année peut prendre les 2 places restantes | 201 |
+| 17 | Sarra, Ben Salah, 05/08 → 01/09, déposée le 20/07 | Refusée | RM-07 : bloquée jusqu'au 20 juillet inclus | 409 |
+| 18 | Sarra, Ben Salah, 05/08 → 01/09, déposée le 21/07 | Acceptée | RM-07 : fin du blocage (et RM-06 : dernier jour de dépôt) | 201 |
+
+Codes HTTP : **400** si au moins une règle de la demande elle-même n'est pas respectée (RM-01, RM-02, RM-06, RM-08, RM-09), car la même demande sera toujours refusée ; **409** si la demande est correcte mais que l'état actuel l'empêche (RM-03, RM-04, RM-05, RM-07), car elle peut réussir plus tard. Quand les deux sortes de règles sont enfreintes (lignes 22 et 23), le code est 400 et le message cite toutes les règles.
 
 Combinaisons de règles :
 
-| # | Demande (étudiant, encadrant, dates du stage) | Décision | Règles combinées |
-|----|------------------------------------------------|----------|------------------|
-| 19 | Chahrazed, Ben Salah, 19/08 → 15/09, déposée le 04/08 | Acceptée | RM-01 (fin le 15/09), RM-02 (28 jours) et RM-06 (dernier jour de dépôt) : trois limites atteintes en même temps |
-| 20 | Salma, Trabelsi, 01/07 → 25/08 | Acceptée | RM-11 (sa demande refusée ne compte plus), RM-05 (3e année : places restantes) et RM-02 (56 jours) |
-| 21 | Sarra, Trabelsi, 05/08 → 01/09, déposée le 21/07 | Refusée | RM-07 respectée (fin du blocage), mais RM-05 : M. Trabelsi a déjà 4 étudiants de 2e année |
-| 22 | Yassine, Trabelsi, 01/07 → 27/07 | Refusée | RM-02 (27 jours) et RM-05 (2e année) : le message cite les deux règles |
-| 23 | Chahrazed, Gharbi, 01/07 → 28/07, déposée le 17/06 | Refusée | RM-06 (délai dépassé) et RM-04 (encadrante complète) : le message cite les deux règles |
+| # | Demande (étudiant, encadrant, dates du stage) | Décision | Règles combinées | Code HTTP |
+|----|------------------------------------------------|----------|------------------|-----------|
+| 19 | Chahrazed, Ben Salah, 19/08 → 15/09, déposée le 04/08 | Acceptée | RM-01 (fin le 15/09), RM-02 (28 jours) et RM-06 (dernier jour de dépôt) : trois limites atteintes en même temps | 201 |
+| 20 | Salma, Trabelsi, 01/07 → 25/08 | Acceptée | RM-11 (sa demande refusée ne compte plus), RM-05 (3e année : places restantes) et RM-02 (56 jours) | 201 |
+| 21 | Sarra, Trabelsi, 05/08 → 01/09, déposée le 21/07 | Refusée | RM-07 respectée (fin du blocage), mais RM-05 : M. Trabelsi a déjà 4 étudiants de 2e année | 409 |
+| 22 | Yassine, Trabelsi, 01/07 → 27/07 | Refusée | RM-02 (27 jours) et RM-05 (2e année) : le message cite les deux règles | 400 |
+| 23 | Chahrazed, Gharbi, 01/07 → 28/07, déposée le 17/06 | Refusée | RM-06 (délai dépassé) et RM-04 (encadrante complète) : le message cite les deux règles | 400 |
 
 ## Critères d'acceptation
 
@@ -74,5 +76,7 @@ Combinaisons de règles :
 - Youssef peut-il retirer sa demande en cours pour en déposer une autre (autre encadrant) ? R2 ne parle que de modification. Hypothèse : non, il attend la réponse de l'encadrant.
 - Quand plusieurs règles ne sont pas respectées (lignes 22 et 23), on choisit de toutes les citer dans le message, pour que l'étudiant corrige tout en une fois. À confirmer avec le client.
 - Année de l'étudiant (RM-05, RM-08) : on prend l'année importée de la scolarité (CT-01) au moment du dépôt. Hypothèse à confirmer.
+
+- Codes HTTP (TP3) : le choix 400 / 409 décrit ci-dessus est une décision de conception ; il ne change aucune règle du client.
 
 Ces questions ne bloquent pas le développement : on commence avec les hypothèses.

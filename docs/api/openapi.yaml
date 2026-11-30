@@ -1,0 +1,199 @@
+openapi: 3.0.3
+info:
+  title: Conventions de stage d'été
+  version: 1.0.0
+  description: >
+    Contrat d'API des trois stories du TP3 : US-01 (déposer une demande),
+    US-04 (voir les demandes où je suis choisi) et US-05 (valider une demande, encadrant).
+    En attendant la réponse du client sur l'authentification, la personne qui agit
+    est identifiée dans la requête (étudiant ou encadrant).
+paths:
+  /demandes:
+    post:
+      summary: Déposer une demande de convention (US-01)
+      description: >
+        La date de dépôt est la date du jour du serveur. Le code 400 est renvoyé si au moins
+        une règle de la demande elle-même n'est pas respectée (RM-01, RM-02, RM-06, RM-08, RM-09) ;
+        sinon le code 409 est renvoyé si l'état actuel l'empêche (RM-03, RM-04, RM-05, RM-07).
+        Dans les deux cas, le message cite toutes les règles non respectées.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DemandeDepot"
+      responses:
+        "201":
+          description: Demande enregistrée, en attente de l'encadrant
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Demande"
+        "400":
+          description: >
+            La demande ne respecte pas une règle (dates hors période, durée, délai de dépôt,
+            année de l'étudiant, département de l'encadrant)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erreur"
+        "409":
+          description: >
+            Conflit avec l'état actuel (demande déjà en cours, encadrant complet,
+            places réservées à la 3e année, étudiant bloqué pour désistement)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erreur"
+    get:
+      summary: Voir les demandes où l'encadrant est choisi (US-04)
+      parameters:
+        - name: encadrant
+          in: query
+          required: true
+          schema:
+            type: string
+            example: Mme Ben Salah
+        - name: ete
+          in: query
+          required: true
+          schema:
+            type: integer
+            example: 2027
+        - name: statut
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/Statut"
+      responses:
+        "200":
+          description: Demandes de l'été où l'encadrant est choisi, avec leur état
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Demande"
+        "400":
+          description: Statut inconnu ou enseignant introuvable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erreur"
+  /demandes/{id}/validation-encadrant:
+    post:
+      summary: Valider une demande en tant qu'encadrant (US-05)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            example: 12
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ValidationEncadrant"
+      responses:
+        "200":
+          description: Demande validée par l'encadrant, en attente de la chargée des stages
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Demande"
+        "400":
+          description: L'enseignant n'est pas l'encadrant de cette demande (RM-14)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erreur"
+        "409":
+          description: La demande n'attend pas la validation de l'encadrant (déjà traitée ou close, RM-10, RM-12)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erreur"
+components:
+  schemas:
+    Statut:
+      type: string
+      enum:
+        - en attente de l'encadrant
+        - en attente de la chargée des stages
+        - refusée
+        - validée
+        - annulée
+      example: en attente de l'encadrant
+    DemandeDepot:
+      type: object
+      required: [etudiant, encadrant, entreprise, debut, fin]
+      properties:
+        etudiant:
+          type: string
+          example: Chahrazed Ouselati
+        encadrant:
+          type: string
+          example: Mme Ben Salah
+        entreprise:
+          type: string
+          example: Vermeg
+        debut:
+          type: string
+          format: date
+          example: "2027-07-01"
+        fin:
+          type: string
+          format: date
+          example: "2027-07-28"
+    Demande:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 12
+        etudiant:
+          type: string
+          example: Chahrazed Ouselati
+        encadrant:
+          type: string
+          example: Mme Ben Salah
+        entreprise:
+          type: string
+          example: Vermeg
+        dateDepot:
+          type: string
+          format: date
+          example: "2027-06-01"
+        debut:
+          type: string
+          format: date
+          example: "2027-07-01"
+        fin:
+          type: string
+          format: date
+          example: "2027-07-28"
+        statut:
+          $ref: "#/components/schemas/Statut"
+        motifRefus:
+          type: string
+          example: Dossier incomplet
+    ValidationEncadrant:
+      type: object
+      required: [encadrant]
+      properties:
+        encadrant:
+          type: string
+          example: Mme Ben Salah
+    Erreur:
+      type: object
+      properties:
+        message:
+          type: string
+          example: Un stage dure de 28 à 56 jours. L'encadrante n'a plus de place.
+        regles:
+          type: array
+          items:
+            type: string
+          example: [RM-02, RM-04]

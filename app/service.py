@@ -1,0 +1,73 @@
+"""Couche Service : applique les règles métier (ADR-001).
+
+Le Service fait toutes ses vérifications avant de répondre, pour que le message cite
+toutes les règles non respectées (décision de conception, voir docs/stories/US-01-deposer-une-demande.md).
+Les règles de la demande elle-même donnent 400 ; celles de l'état actuel donnent 409.
+Si les deux sortes sont enfreintes, c'est 400 (exemples 22 et 23)."""
+import datetime
+
+from app.modeles import Demande
+
+
+class RegleNonRespectee(Exception):
+    """La demande elle-même est fausse : code 400."""
+
+    def __init__(self, message, regles=()):
+        super().__init__(message)
+        self.regles = list(regles)
+
+
+class Conflit(Exception):
+    """La demande est correcte, mais l'état actuel l'empêche : code 409."""
+
+    def __init__(self, message, regles=()):
+        super().__init__(message)
+        self.regles = list(regles)
+
+
+class ServiceDemandes:
+    def __init__(self, depot, horloge=datetime.date.today):
+        self.depot = depot
+        self.horloge = horloge  # la date du jour : les tests la remplacent (RM-06 en dépend)
+
+    def deposer_demande(self, demande):
+        """US-01 — plan : docs/modeles/sequence-deposer-demande.drawio.png"""
+        date_depot = self.horloge()
+        refus_400 = []  # (règle, message) : règles de la demande elle-même
+        refus_409 = []  # (règle, message) : règles de l'état actuel
+
+        # 1. Dates : RM-01, RM-02, RM-06 ?
+        if demande.fin < demande.debut:
+            raise RegleNonRespectee("La date de fin doit être après la date de début.")
+        debut_ete = datetime.date(demande.debut.year, 7, 1)
+        fin_ete = datetime.date(demande.debut.year, 9, 15)
+        if demande.debut < debut_ete or demande.fin > fin_ete:
+            refus_400.append(("RM-01", "Le stage doit se dérouler entre le 1er juillet et le 15 septembre (RM-01)."))
+        # À FAIRE : RM-02 et RM-06
+
+        # 2. Lire l'étudiant (année, département, blocage).
+        etudiant = self.depot.lire_etudiant(demande.etudiant)
+        if etudiant is None:
+            raise RegleNonRespectee(f"L'étudiant {demande.etudiant} n'existe pas.")
+
+        # 3. Lire l'encadrant et l'entreprise, avec les demandes qui les concernent.
+        encadrant = self.depot.lire_enseignant(demande.encadrant)
+        if encadrant is None:
+            raise RegleNonRespectee(f"L'enseignant {demande.encadrant} n'existe pas.")
+        if self.depot.lire_entreprise(demande.entreprise) is None:
+            raise RegleNonRespectee(f"L'entreprise {demande.entreprise} n'existe pas : "
+                                    "une chargée des stages doit d'abord l'ajouter.")
+        # À FAIRE : RM-08 et RM-09 (400) ; RM-03, RM-04, RM-05 et RM-07 (409), avec RM-11 pour ce qui compte.
+
+        # 4. Au moins une règle non respectée ? 400 si l'une vient de la demande, sinon 409.
+        if refus_400:
+            raise RegleNonRespectee(" ".join(m for _, m in refus_400 + refus_409),
+                                    [r for r, _ in refus_400 + refus_409])
+        if refus_409:
+            raise Conflit(" ".join(m for _, m in refus_409), [r for r, _ in refus_409])
+
+        # 5. Enregistrer la demande, en attente de l'encadrant (RM-10).
+        return self.depot.enregistrer(Demande(
+            etudiant=demande.etudiant, encadrant=demande.encadrant, entreprise=demande.entreprise,
+            date_depot=date_depot, debut=demande.debut, fin=demande.fin,
+            statut="en attente de l'encadrant"))

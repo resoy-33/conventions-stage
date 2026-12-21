@@ -95,7 +95,13 @@ class ServiceDemandes:
         stagiaires = self._qui_comptent(self.depot.lire_demandes_encadrant(encadrant.nom, ete))
         if len(stagiaires) >= 6:
             refus_409.append(("RM-04", "L'encadrant n'a plus de place : il suit déjà 6 stagiaires (RM-04)."))
-        # À FAIRE : RM-05 et RM-07 (409)
+        # RM-05 : sur les 6 places, les étudiants de 2e année n'en prennent jamais plus de 4.
+        if etudiant.annee == 2:
+            en_deuxieme_annee = [d for d in stagiaires if self.depot.lire_etudiant(d.etudiant).annee == 2]
+            if len(en_deuxieme_annee) >= 4:
+                refus_409.append(("RM-05", "Les places restantes de cet encadrant sont réservées "
+                                  "aux étudiants de 3e année (RM-05)."))
+        # À FAIRE : RM-07 (409)
 
         # 4. Au moins une règle non respectée ? 400 si l'une vient de la demande, sinon 409.
         if refus_400:

@@ -18,6 +18,11 @@ def en_francais(date):
     return f"{jour} {MOIS[date.month - 1]}"
 
 
+# Les demandes qui comptent pour RM-03, RM-04 et RM-05 (RM-11) : une demande refusée
+# ou une convention annulée ne compte plus.
+EN_COURS = ("en attente de l'encadrant", "en attente de la chargée des stages", "validée")
+
+
 class RegleNonRespectee(Exception):
     """La demande elle-même est fausse : code 400."""
 
@@ -81,7 +86,12 @@ class ServiceDemandes:
         # RM-09 : l'encadrant est un enseignant du département de l'étudiant.
         if encadrant.departement != etudiant.departement:
             refus_400.append(("RM-09", "L'encadrant doit être un enseignant de votre département (RM-09)."))
-        # À FAIRE : RM-03, RM-04, RM-05 et RM-07 (409)
+        # RM-03 (avec RM-11) : au plus une demande en cours ou une convention validée par été.
+        ete = demande.debut.year
+        if self._qui_comptent(self.depot.lire_demandes_etudiant(etudiant.nom, ete)):
+            refus_409.append(("RM-03", "Vous avez déjà une demande en cours ou une convention validée "
+                              "pour cet été (RM-03)."))
+        # À FAIRE : RM-04, RM-05 et RM-07 (409)
 
         # 4. Au moins une règle non respectée ? 400 si l'une vient de la demande, sinon 409.
         if refus_400:
@@ -95,3 +105,7 @@ class ServiceDemandes:
             etudiant=demande.etudiant, encadrant=demande.encadrant, entreprise=demande.entreprise,
             date_depot=date_depot, debut=demande.debut, fin=demande.fin,
             statut="en attente de l'encadrant"))
+
+    def _qui_comptent(self, demandes):
+        """RM-11 : on garde les demandes en cours et les conventions validées."""
+        return [d for d in demandes if d.statut in EN_COURS]

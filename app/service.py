@@ -101,7 +101,11 @@ class ServiceDemandes:
             if len(en_deuxieme_annee) >= 4:
                 refus_409.append(("RM-05", "Les places restantes de cet encadrant sont réservées "
                                   "aux étudiants de 3e année (RM-05)."))
-        # À FAIRE : RM-07 (409)
+        # RM-07 : bloqué après un désistement tardif, jusqu'au dernier jour du blocage (inclus).
+        if etudiant.bloque_jusquau is not None and date_depot <= etudiant.bloque_jusquau:
+            reprise = etudiant.bloque_jusquau + datetime.timedelta(days=1)
+            refus_409.append(("RM-07", "Vous êtes bloqué pour désistement : vous pourrez déposer "
+                              f"à partir du {en_francais(reprise)} (RM-07)."))
 
         # 4. Au moins une règle non respectée ? 400 si l'une vient de la demande, sinon 409.
         if refus_400:

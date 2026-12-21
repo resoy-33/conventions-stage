@@ -8,6 +8,15 @@ import datetime
 
 from app.modeles import Demande
 
+MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre",
+        "octobre", "novembre", "décembre"]
+
+
+def en_francais(date):
+    """« 16 juin », « 1er juillet » : une date dans un message pour l'étudiant."""
+    jour = "1er" if date.day == 1 else str(date.day)
+    return f"{jour} {MOIS[date.month - 1]}"
+
 
 class RegleNonRespectee(Exception):
     """La demande elle-même est fausse : code 400."""
@@ -47,7 +56,11 @@ class ServiceDemandes:
         duree = (demande.fin - demande.debut).days + 1
         if duree < 28 or duree > 56:
             refus_400.append(("RM-02", "Un stage dure de 28 à 56 jours (RM-02)."))
-        # À FAIRE : RM-06
+        # RM-06 : déposée au moins 15 jours avant le début du stage.
+        dernier_jour_de_depot = demande.debut - datetime.timedelta(days=15)
+        if date_depot > dernier_jour_de_depot:
+            refus_400.append(("RM-06", "Une demande se dépose au moins 15 jours avant le début du stage : "
+                              f"le dernier jour de dépôt était le {en_francais(dernier_jour_de_depot)} (RM-06)."))
 
         # 2. Lire l'étudiant (année, département, blocage).
         etudiant = self.depot.lire_etudiant(demande.etudiant)

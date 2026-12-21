@@ -59,15 +59,15 @@ Combinaisons de règles :
 
 ## Critères d'acceptation
 
-- [ ] Étant donné que Chahrazed (3e année) n'a aucune demande et que Mme Ben Salah a 1 stagiaire, quand Chahrazed dépose le 1er juin une demande chez Vermeg du 01/07 au 28/07 avec Mme Ben Salah, alors la demande est enregistrée « en attente de l'encadrant » et Mme Ben Salah compte 2 stagiaires.
-- [ ] Étant donné que Chahrazed n'a aucune demande, quand elle demande un stage du 01/07 au 27/07, alors la demande est refusée et un message indique qu'un stage dure de 28 à 56 jours.
-- [ ] Étant donné que Chahrazed n'a aucune demande, quand elle demande un stage du 20/08 au 16/09, alors la demande est refusée et un message indique que le stage doit se dérouler entre le 1er juillet et le 15 septembre.
-- [ ] Étant donné que nous sommes le 17 juin, quand Chahrazed demande un stage qui commence le 1er juillet, alors la demande est refusée et un message indique que le dernier jour de dépôt était le 16 juin.
-- [ ] Étant donné que Mme Gharbi a déjà 6 stagiaires, quand Chahrazed la choisit comme encadrante, alors la demande est refusée et un message indique que l'encadrante n'a plus de place.
-- [ ] Étant donné que M. Trabelsi a 4 stagiaires de 2e année, quand Yassine (2e année) le choisit, alors la demande est refusée et un message indique que les places restantes sont réservées à la 3e année ; quand Chahrazed (3e année) le choisit, alors sa demande est enregistrée.
-- [ ] Étant donné que Sarra s'est désistée le 21 juin d'une convention qui commençait le 1er juillet, quand elle dépose une demande le 20 juillet, alors la demande est refusée et un message indique qu'elle pourra déposer à partir du 21 juillet.
-- [ ] Étant donné que Youssef a une demande en cours, quand il dépose une deuxième demande pour le même été, alors la demande est refusée et un message indique qu'il a déjà une demande en cours.
-- [ ] Étant donné que Yassine (2e année) choisit M. Trabelsi, qui a déjà 4 étudiants de 2e année, quand il demande un stage du 01/07 au 27/07, alors la demande est refusée et le message cite les deux règles non respectées : la durée et les places réservées à la 3e année.
+- [x] Étant donné que Chahrazed (3e année) n'a aucune demande et que Mme Ben Salah a 1 stagiaire, quand Chahrazed dépose le 1er juin une demande chez Vermeg du 01/07 au 28/07 avec Mme Ben Salah, alors la demande est enregistrée « en attente de l'encadrant » et Mme Ben Salah compte 2 stagiaires.
+- [x] Étant donné que Chahrazed n'a aucune demande, quand elle demande un stage du 01/07 au 27/07, alors la demande est refusée et un message indique qu'un stage dure de 28 à 56 jours.
+- [x] Étant donné que Chahrazed n'a aucune demande, quand elle demande un stage du 20/08 au 16/09, alors la demande est refusée et un message indique que le stage doit se dérouler entre le 1er juillet et le 15 septembre.
+- [x] Étant donné que nous sommes le 17 juin, quand Chahrazed demande un stage qui commence le 1er juillet, alors la demande est refusée et un message indique que le dernier jour de dépôt était le 16 juin.
+- [x] Étant donné que Mme Gharbi a déjà 6 stagiaires, quand Chahrazed la choisit comme encadrante, alors la demande est refusée et un message indique que l'encadrante n'a plus de place.
+- [x] Étant donné que M. Trabelsi a 4 stagiaires de 2e année, quand Yassine (2e année) le choisit, alors la demande est refusée et un message indique que les places restantes sont réservées à la 3e année ; quand Chahrazed (3e année) le choisit, alors sa demande est enregistrée.
+- [x] Étant donné que Sarra s'est désistée le 21 juin d'une convention qui commençait le 1er juillet, quand elle dépose une demande le 20 juillet, alors la demande est refusée et un message indique qu'elle pourra déposer à partir du 21 juillet.
+- [x] Étant donné que Youssef a une demande en cours, quand il dépose une deuxième demande pour le même été, alors la demande est refusée et un message indique qu'il a déjà une demande en cours.
+- [x] Étant donné que Yassine (2e année) choisit M. Trabelsi, qui a déjà 4 étudiants de 2e année, quand il demande un stage du 01/07 au 27/07, alors la demande est refusée et le message cite les deux règles non respectées : la durée et les places réservées à la 3e année.
 
 ## Questions ouvertes
 

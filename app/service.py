@@ -91,7 +91,11 @@ class ServiceDemandes:
         if self._qui_comptent(self.depot.lire_demandes_etudiant(etudiant.nom, ete)):
             refus_409.append(("RM-03", "Vous avez déjà une demande en cours ou une convention validée "
                               "pour cet été (RM-03)."))
-        # À FAIRE : RM-04, RM-05 et RM-07 (409)
+        # RM-04 : au plus 6 stagiaires par encadrant (demandes en cours et conventions validées).
+        stagiaires = self._qui_comptent(self.depot.lire_demandes_encadrant(encadrant.nom, ete))
+        if len(stagiaires) >= 6:
+            refus_409.append(("RM-04", "L'encadrant n'a plus de place : il suit déjà 6 stagiaires (RM-04)."))
+        # À FAIRE : RM-05 et RM-07 (409)
 
         # 4. Au moins une règle non respectée ? 400 si l'une vient de la demande, sinon 409.
         if refus_400:

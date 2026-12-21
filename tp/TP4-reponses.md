@@ -1,11 +1,11 @@
 # TP4 — Réponses (Sujet 14 : Conventions de stage d'été)
 
-Partie 1 : Yosr Ferjani — Partie 2 : Ahmed Doghman — équipe LIBIS 2 · G4
+Partie 1 : Yosr Ferjani — Partie 2 : Ahmed Doghman — Partie 3 : Koussay Moujahed — équipe LIBIS 2 · G4
 
 Story du TP : **US-01 — Déposer une demande de convention** ([`docs/stories/US-01-deposer-une-demande.md`](../docs/stories/US-01-deposer-une-demande.md)).
 Plan du code : [`docs/modeles/sequence-deposer-demande.drawio.png`](../docs/modeles/sequence-deposer-demande.drawio.png).
 
-> Ce fichier contient les **parties 1 et 2** (Q1 à Q5). Les parties 3 et 4 (intégration continue, pull request) viennent ensuite.
+> Ce fichier contient les **parties 1, 2 et 3** (Q1 à Q6). La partie 4 (pull request et revue) vient ensuite.
 
 ## Q1. Lire l'exemple fourni
 
@@ -116,3 +116,28 @@ Non. Dans le cas des salles, le dépôt de départ contient une fonction fausse 
 ## Q5. Les critères d'acceptation
 
 Tous les critères de US-01 sont testés et cochés dans la story : le **critère 1** dans `tests/test_us01_criteres.py` (un `POST /demandes`, le code 201, le statut « en attente de l'encadrant », puis Mme Ben Salah qui compte 2 stagiaires) ; les **critères 2 à 9** par les exemples 2, 7, 9, 14, 15 et 16, 17, 12 et 22, auxquels `test_le_message_dit_ce_que_la_story_promet` ajoute le message que la story annonce (« un stage dure de 28 à 56 jours », « le dernier jour de dépôt était le 16 juin », etc.). `pytest` affiche 61 passed : 46 exemples, 9 critères, 6 limites.
+
+---
+
+# Partie 3 — Intégration continue
+
+Le workflow GitHub Actions est défini dans [`.github/workflows/tests.yml`](../.github/workflows/tests.yml) (inchangé depuis la partie 1) et ne nécessite aucun second fichier.
+
+## Q6. L'intégration continue
+
+- **a) Déclenchement et environnement.** Le workflow se lance à chaque envoi (`on: push`), sur n'importe quelle branche. Chaque exécution tourne sur une machine neuve de GitHub (`runs-on: ubuntu-latest`), pas dans le Codespace : les bibliothèques du projet n'y sont pas installées, et la version de Python n'est pas forcément la même. Le workflow récupère donc le commit envoyé (`actions/checkout@v7`), installe Python 3.12 (`actions/setup-python@v7`), installe les versions exactes de `requirements.txt` (`pip install -r requirements.txt`), puis lance `pytest` (qui applique `pythonpath = .` et `testpaths = tests` depuis `pytest.ini`).
+
+- **b) Exécutions observées dans l'onglet Actions (avant l'envoi de cette partie).**
+
+  | # | Branche | Commit | Auteur | Résultat |
+  |---|---------|--------|--------|----------|
+  | 1 | `tp4-us01` | `db08fe6` — « US-01 : un test par exemple » | `resoy-33` | **Rouge** (21 s) |
+  | 2 | `tp4-partie1-yosr` | `84bcc47` — « US-01 : un test par exemple » | `resoy-33` | **Rouge** (18 s) |
+  | 3 | `tp4-partie2` | `84bcc47` — « US-01 : un test par exemple » | `dogh05` | **Rouge** (18 s) — étape `Lancer les tests` en échec (`exit code 1`) |
+  | 4 | `tp4-partie2-ahmed` | `6d1978d` — « TP4 partie 2 : réponses Q3 à Q5 et avancement » | `dogh05` | **Vert** (23 s) — toutes les étapes passent |
+
+  - Les 3 premiers envois sont rouges : sur `84bcc47`, seule RM-01 est codée et les 12 exemples sans règle échouent (24 failed, 22 passed, voir Q2 c).
+  - Les 11 commits de la partie 2 (`71fb8e4` → `6d1978d`) ayant été envoyés en un seul `git push`, GitHub Actions ne s'est déclenché qu'une fois sur `6d1978d` (vert). Localement, Q3 montre la progression commit par commit (19 → 16 → 14 → 12 → 10 → 7 → 2 → 0 tests en échec) : avant `RM-07` (`a525372`), seuls `test_regle[exemple 17]` et `test_contrat[exemple 17]` échouaient encore (Sarra bloquée jusqu'au 20 juillet).
+  - L'envoi `TP4 : intégration continue` sur la branche `tp4-partie3-koussay` relancera ensuite le workflow (attendu : vert).
+
+- **c) Intérêt du workflow.** Avec ce workflow, un envoi qui casse un test devient rouge sur le commit et sur la pull request : le relecteur le voit avant même de lire le code. GitHub n'empêche pas la fusion par défaut, mais la règle de l'équipe est de ne jamais fusionner une pull request rouge : l'erreur est corrigée avant d'entrer dans `main`. Sans lui, rien ne signale l'erreur : un changement cassé peut être fusionné et casser `main` pour toute l'équipe, et on ne le découvre que plus tard, chez quelqu'un d'autre, sans savoir quel commit l'a causé.

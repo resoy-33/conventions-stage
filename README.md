@@ -53,7 +53,7 @@ Plateforme où les étudiants de 2e et 3e année déposent leurs demandes de con
 | TP3 | Réponses écrites | [`tp/TP3-reponses.md`](tp/TP3-reponses.md) |
 | TP4 | Partie 1 : un test par exemple de US-01 (23 exemples, 46 tests) | [`tests/test_us01_exemples.py`](tests/test_us01_exemples.py), [`tests/conftest.py`](tests/conftest.py) |
 | TP4 | Partie 2 : les 9 règles dans le Service, les tests des critères et des limites | [`app/service.py`](app/service.py), [`tests/test_us01_criteres.py`](tests/test_us01_criteres.py), [`tests/test_us01_limites.py`](tests/test_us01_limites.py) |
-| TP4 | Réponses écrites (Q1 à Q5) | [`tp/TP4-reponses.md`](tp/TP4-reponses.md) |
+| TP4 | Réponses écrites (Q1 à Q6) | [`tp/TP4-reponses.md`](tp/TP4-reponses.md) |
 
 ## Story principale
 
@@ -75,5 +75,5 @@ uvicorn app.main:app --reload     # puis ouvrir http://localhost:8000/docs
 |-------|------|
 | Partie 1 — un test par exemple de US-01 | Faite : `pytest` affiche 24 failed, 22 passed (12 exemples attendent leur règle) |
 | Partie 2 — coder RM-02, RM-06, RM-08, RM-09, RM-03, RM-04, RM-05, RM-07 et RM-11 | Faite : un commit par règle, `pytest` affiche 61 passed (46 exemples + 9 critères + 6 limites) |
-| Partie 3 — intégration continue | Workflow en place (`.github/workflows/tests.yml`) ; vert depuis la fin de la partie 2 |
+| Partie 3 — intégration continue | Faite : workflow [`.github/workflows/tests.yml`](.github/workflows/tests.yml) vérifié sur GitHub Actions (`ubuntu-latest`, Python 3.12), vert depuis la fin de la partie 2 ; Q6 rédigée |
 | Partie 4 — pull request et revue | À faire |

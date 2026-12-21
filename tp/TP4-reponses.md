@@ -1,11 +1,11 @@
 # TP4 — Réponses (Sujet 14 : Conventions de stage d'été)
 
-Partie 1 : Yosr Ferjani — Partie 2 : Ahmed Doghman — Partie 3 : Koussay Moujahed — équipe LIBIS 2 · G4
+Partie 1 : Yosr Ferjani — Partie 2 : Ahmed Doghman — Partie 3 : Koussay Moujahed — Partie 4 : Feriel Bouazizi — équipe LIBIS 2 · G4
 
 Story du TP : **US-01 — Déposer une demande de convention** ([`docs/stories/US-01-deposer-une-demande.md`](../docs/stories/US-01-deposer-une-demande.md)).
 Plan du code : [`docs/modeles/sequence-deposer-demande.drawio.png`](../docs/modeles/sequence-deposer-demande.drawio.png).
 
-> Ce fichier contient les **parties 1, 2 et 3** (Q1 à Q6). La partie 4 (pull request et revue) vient ensuite.
+> Ce fichier contient les **parties 1 à 4** (Q1 à Q8).
 
 ## Q1. Lire l'exemple fourni
 
@@ -141,3 +141,69 @@ Le workflow GitHub Actions est défini dans [`.github/workflows/tests.yml`](../.
   - L'envoi `TP4 : intégration continue` sur la branche `tp4-partie3-koussay` relancera ensuite le workflow (attendu : vert).
 
 - **c) Intérêt du workflow.** Avec ce workflow, un envoi qui casse un test devient rouge sur le commit et sur la pull request : le relecteur le voit avant même de lire le code. GitHub n'empêche pas la fusion par défaut, mais la règle de l'équipe est de ne jamais fusionner une pull request rouge : l'erreur est corrigée avant d'entrer dans `main`. Sans lui, rien ne signale l'erreur : un changement cassé peut être fusionné et casser `main` pour toute l'équipe, et on ne le découvre que plus tard, chez quelqu'un d'autre, sans savoir quel commit l'a causé.
+
+---
+
+# Partie 4 — Pull request et revue
+
+La pull request part de la branche `tp4-partie4-feriel` (qui contient tout le travail des parties 1 à 3, puis cette partie) et va vers `main`. Sa description reprend le modèle `.github/pull_request_template.md` ; le texte complet est dans [`tp/TP4-pull-request.md`](TP4-pull-request.md).
+
+## Q7. La pull request
+
+- **a) Les critères d'acceptation.** Les 9 critères de US-01 sont cochés dans [`docs/stories/US-01-deposer-une-demande.md`](../docs/stories/US-01-deposer-une-demande.md), et chacun a son test :
+
+  | Critère | Ce qu'il dit | Son test |
+  |---------|--------------|----------|
+  | 1 | Chahrazed dépose chez Vermeg avec Mme Ben Salah : « en attente de l'encadrant », 2 stagiaires | `test_critere_1_la_demande_est_enregistree` (`tests/test_us01_criteres.py`) : un `POST /demandes`, 201, puis le décompte |
+  | 2 | 01/07 → 27/07 : refusée, 28 à 56 jours | exemple 2 (RM-02, 400) |
+  | 3 | 20/08 → 16/09 : refusée, entre le 1er juillet et le 15 septembre | exemple 7 (RM-01, 400) |
+  | 4 | déposée le 17 juin : refusée, dernier jour le 16 juin | exemple 9 (RM-06, 400) |
+  | 5 | Mme Gharbi complète : refusée | exemple 14 (RM-04, 409) |
+  | 6 | M. Trabelsi : Yassine refusé, Chahrazed acceptée | exemples 15 (RM-05, 409) et 16 (201) |
+  | 7 | Sarra le 20 juillet : refusée, reprise le 21 juillet | exemple 17 (RM-07, 409) |
+  | 8 | Youssef, deuxième demande : refusée | exemple 12 (RM-03, 409) |
+  | 9 | Yassine, 27 jours chez M. Trabelsi : les deux règles citées | exemple 22 (RM-02 et RM-05, 400) |
+
+  Pour les critères 2 à 9, `test_le_message_dit_ce_que_la_story_promet` vérifie en plus que le message contient la phrase annoncée par la story.
+
+- **b) La description de la pull request :**
+
+```markdown
+## Story
+
+Fichier de la story : docs/stories/US-01-deposer-une-demande.md
+
+## Ce qui change
+
+- Un test par exemple de US-01 : 23 exemples (18 exemples et 5 combinaisons), deux tests chacun
+- RM-02, RM-06, RM-08, RM-09, RM-03 (avec RM-11), RM-04, RM-05 et RM-07 dans le Service, un commit par règle
+- Le test du critère 1 et le message de chaque critère (tests/test_us01_criteres.py)
+- Les tests aux limites de RM-04 et RM-05 que les exemples ne voyaient pas (tests/test_us01_limites.py)
+- Le workflow GitHub Actions (.github/workflows/tests.yml) et les réponses du TP4 (tp/TP4-reponses.md)
+
+## Definition of Done
+
+- [x] Chaque exemple et chaque critère d'acceptation de la story a son test.
+- [x] Tous les tests passent : `pytest` dans le Codespace, et la coche verte sur GitHub.
+- [x] Chaque exemple refusé renvoie le code HTTP de la story et un message qui cite la règle.
+- [x] Les vérifications suivent l'ordre du diagramme de séquence.
+- [x] Les critères d'acceptation testés sont cochés dans le fichier de la story.
+
+La pull request est fusionnée après l'approbation d'une autre personne.
+```
+
+`pytest` : **61 passed** (46 exemples, 9 critères, 6 limites).
+
+## Q8. La revue
+
+Un autre membre de l'équipe relit la pull request dans l'onglet *Files changed*, laisse ses commentaires sur des lignes de code, puis donne une revue **Approved**. Après la fusion (*Merge pull request*), l'envoi sur `main` doit être vert dans l'onglet Actions.
+
+Commentaires de revue sur des lignes précises :
+
+1. **Racine du dépôt — `tatus`, `ersDellDocumentsconventions-stage` et le dossier `conventions-stage/`** : « Ces fichiers ont été ajoutés par erreur dans le commit `84bcc47`. `tatus` est l'aide de `less` (un `git status` mal tapé), `ersDellDocumentsconventions-stage` est la sortie d'un `git diff` redirigée vers un fichier, et `conventions-stage/` est une copie de `docs/` et `tp/`. Ils n'ont rien à faire dans `main`. » → corrigé par le commit « Revue : suppression des fichiers ajoutés par erreur ». Les 61 tests passent toujours.
+2. **`app/service.py`, lignes 79 à 88** : « L'entreprise est vérifiée avec un `raise` immédiat avant RM-08 et RM-09. Si Mazen (1re année) choisit une entreprise absente, le message ne cite que l'entreprise, pas RM-08 : c'est contraire à la décision de citer toutes les règles. Pas d'exemple dans la story pour ce cas : à ajouter en question ouverte ? »
+3. **`app/service.py`, ligne 100** : « Pour RM-05, on relit chaque étudiant dans la boucle : une lecture du Dépôt par stagiaire, alors que le diagramme de séquence n'en montre qu'une. Ça marche avec 6 stagiaires au plus, mais `lire_demandes_encadrant` pourrait renvoyer l'année avec la demande. »
+4. **`app/service.py`, lignes 111 à 115** : « Pourquoi 400 quand une règle 400 et une règle 409 sont enfreintes ensemble (exemples 22 et 23) ? C'est une décision de conception (la demande doit de toute façon être corrigée), à confirmer avec le client comme l'indique la story. »
+
+Seul le commentaire 1 demande une modification avant la fusion ; les commentaires 2 à 4 sont des questions ou des pistes, notées pour la suite.
+

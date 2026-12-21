@@ -1,11 +1,11 @@
 # TP4 — Réponses (Sujet 14 : Conventions de stage d'été)
 
-Nom : Yosr Ferjani — équipe LIBIS 2 · G4
+Partie 1 : Yosr Ferjani — Partie 2 : Ahmed Doghman — équipe LIBIS 2 · G4
 
 Story du TP : **US-01 — Déposer une demande de convention** ([`docs/stories/US-01-deposer-une-demande.md`](../docs/stories/US-01-deposer-une-demande.md)).
 Plan du code : [`docs/modeles/sequence-deposer-demande.drawio.png`](../docs/modeles/sequence-deposer-demande.drawio.png).
 
-> Ce fichier ne contient que la **partie 1** (Q1 et Q2). Les parties 2 à 4 (règles, intégration continue, pull request) viennent ensuite.
+> Ce fichier contient les **parties 1 et 2** (Q1 à Q5). Les parties 3 et 4 (intégration continue, pull request) viennent ensuite.
 
 ## Q1. Lire l'exemple fourni
 
@@ -72,3 +72,47 @@ Pour les exemples 22 et 23, le test vérifie que le message cite **exactement** 
 Les 12 échecs sont des règles pas encore codées : le code existant (RM-01 et l'enregistrement de la demande) est juste, les exemples 5, 6 et 7 le montrent. Il n'y a pas d'« erreur dans le code existant » à corriger pour l'instant.
 
 Les 11 exemples qui passent déjà comptent quand même : ils passent parce que le code accepte tout ce que RM-01 ne refuse pas, mais ils protègent les **limites** qu'on codera en partie 2. L'exemple 6 (fin le 15/09, inclus) attrapera un `>=` à la place d'un `>` dans RM-01 ; les exemples 1 et 3 (28 et 56 jours) attraperont une erreur sur les bornes de RM-02 ; les exemples 8 et 18 (dernier jour de dépôt) et 19 (trois limites en même temps) font de même pour RM-06 ; les exemples 13 et 20 (la demande refusée ne compte plus) vérifieront RM-11, et l'exemple 16 (la 3e année prend les places restantes) la règle RM-05.
+
+---
+
+# Partie 2 — Faire passer les tests
+
+Le plan du code est le diagramme de séquence [`sequence-deposer-demande`](../docs/modeles/sequence-deposer-demande.drawio.png) : d'abord ce qui ne demande aucune lecture (les dates), puis la lecture de l'étudiant, de l'encadrant et de l'entreprise, puis les règles qui en dépendent. Le Service fait **toutes** ses vérifications avant de répondre, pour que le message cite chaque règle non respectée (exemples 22 et 23).
+
+## Q3. Les règles
+
+Un commit par règle, dans cet ordre. `pytest` après chaque commit (46 tests au départ : 24 failed, 22 passed) :
+
+| Commit | Règle | Refus | `pytest` après le commit |
+|--------|-------|-------|--------------------------|
+| 1 | RM-02 : de 28 à 56 jours | `RegleNonRespectee`, 400 | 19 failed, 27 passed |
+| 2 | RM-06 : 15 jours avant le début | `RegleNonRespectee`, 400 | 16 failed, 30 passed |
+| 3 | RM-08 : 2e et 3e année seulement | `RegleNonRespectee`, 400 | 14 failed, 32 passed |
+| 4 | RM-09 : encadrant du même département | `RegleNonRespectee`, 400 | 12 failed, 34 passed |
+| 5 | RM-03 : une demande par été (avec RM-11) | `Conflit`, 409 | 10 failed, 36 passed |
+| 6 | RM-04 : 6 stagiaires par encadrant | `Conflit`, 409 | 7 failed, 39 passed |
+| 7 | RM-05 : 4 places au plus pour la 2e année | `Conflit`, 409 | 2 failed, 44 passed |
+| 8 | RM-07 : blocage après désistement | `Conflit`, 409 | **46 passed** |
+
+Pourquoi 400 ou 409 (la règle de la story : 400 si la demande elle-même est fausse, 409 si l'état actuel l'empêche) :
+
+| Règle | Refus | Pourquoi |
+|-------|-------|----------|
+| RM-02 | 400 | Cinquante-sept jours restent cinquante-sept jours, quel que soit l'état des encadrants : envoyée à nouveau, la demande sera toujours refusée. |
+| RM-06 | 400 | Le temps ne fait qu'aggraver le retard : une demande déposée le 17 juin pour le 1er juillet ne sera jamais acceptée. |
+| RM-08, RM-09 | 400 | L'année de l'étudiant (CT-01) et le département de l'encadrant ne changent pas avec le dépôt : l'étudiant doit changer sa demande (autre encadrant). |
+| RM-03 | 409 | La demande est correcte ; elle passera si la demande en cours de l'étudiant est refusée (RM-11, exemples 12 et 13). |
+| RM-04, RM-05 | 409 | La demande est correcte ; elle passera quand une place se libère chez l'encadrant (une demande refusée ou une convention annulée ne compte plus, RM-11). |
+| RM-07 | 409 | La demande est correcte ; le même jour, un lendemain, elle passe (exemples 17 et 18). |
+
+**RM-11** n'a pas de commit propre : elle est codée avec RM-03, dans `_qui_comptent()`, que RM-03, RM-04 et RM-05 utilisent toutes : seules les demandes « en attente de l'encadrant », « en attente de la chargée des stages » et « validée » comptent. Les exemples 13 et 20 la protègent (la demande refusée de Salma ne compte plus), et le Dépôt ne filtre rien (c'est une règle métier, donc le Service).
+
+**Les tests ne voient pas tout.** Les 23 exemples laissent passer des erreurs de bornes. Nous avons vérifié en changeant le code à la main, une borne à la fois : `date_depot >= dernier_jour` (RM-06), `duree <= 28` ou `duree >= 56` (RM-02), `date_depot < bloque_jusquau` (RM-07) et `annee not in (2,)` (RM-08) font échouer au moins 3 tests chacun, donc les exemples les attrapent (exemples 8, 1, 3 et 17/18). Mais `>= 5` à la place de `>= 6` (RM-04) et `>= 3` à la place de `>= 4` (RM-05) passaient les 46 tests, car aucun exemple ne s'arrête à 5 stagiaires ou à 3 étudiants de 2e année. Nous avons ajouté `tests/test_us01_limites.py` : la sixième place est acceptée et la septième refusée (RM-04), le quatrième étudiant de 2e année est accepté et le cinquième refusé (RM-05).
+
+## Q4. Y a-t-il une erreur à corriger dans le code existant ?
+
+Non. Dans le cas des salles, le dépôt de départ contient une fonction fausse (`chevauche()`) qu'il faut repérer et corriger. Dans notre dépôt, les 12 exemples qui échouaient en partie 1 étaient tous des règles pas encore codées (partie 1, Q2 c) : le code existant (RM-01 et l'enregistrement de la demande) était juste, comme le montrent les exemples 5, 6 et 7. Après les 8 commits, aucun exemple ne demande de corriger du code existant.
+
+## Q5. Les critères d'acceptation
+
+Tous les critères de US-01 sont testés et cochés dans la story : le **critère 1** dans `tests/test_us01_criteres.py` (un `POST /demandes`, le code 201, le statut « en attente de l'encadrant », puis Mme Ben Salah qui compte 2 stagiaires) ; les **critères 2 à 9** par les exemples 2, 7, 9, 14, 15 et 16, 17, 12 et 22, auxquels `test_le_message_dit_ce_que_la_story_promet` ajoute le message que la story annonce (« un stage dure de 28 à 56 jours », « le dernier jour de dépôt était le 16 juin », etc.). `pytest` affiche 61 passed : 46 exemples, 9 critères, 6 limites.

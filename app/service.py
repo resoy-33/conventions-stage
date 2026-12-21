@@ -74,7 +74,11 @@ class ServiceDemandes:
         if self.depot.lire_entreprise(demande.entreprise) is None:
             raise RegleNonRespectee(f"L'entreprise {demande.entreprise} n'existe pas : "
                                     "une chargée des stages doit d'abord l'ajouter.")
-        # À FAIRE : RM-08 et RM-09 (400) ; RM-03, RM-04, RM-05 et RM-07 (409)
+        # RM-08 : seuls les étudiants de 2e et de 3e année déposent une demande.
+        if etudiant.annee not in (2, 3):
+            refus_400.append(("RM-08", "Seuls les étudiants de 2e et de 3e année déposent une demande "
+                              "de stage d'été (RM-08)."))
+        # À FAIRE : RM-09 (400) ; RM-03, RM-04, RM-05 et RM-07 (409)
 
         # 4. Au moins une règle non respectée ? 400 si l'une vient de la demande, sinon 409.
         if refus_400:

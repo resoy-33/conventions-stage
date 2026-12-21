@@ -43,7 +43,11 @@ class ServiceDemandes:
         fin_ete = datetime.date(demande.debut.year, 9, 15)
         if demande.debut < debut_ete or demande.fin > fin_ete:
             refus_400.append(("RM-01", "Le stage doit se dérouler entre le 1er juillet et le 15 septembre (RM-01)."))
-        # À FAIRE : RM-02 et RM-06
+        # RM-02 : de 28 à 56 jours, premier et dernier jour inclus.
+        duree = (demande.fin - demande.debut).days + 1
+        if duree < 28 or duree > 56:
+            refus_400.append(("RM-02", "Un stage dure de 28 à 56 jours (RM-02)."))
+        # À FAIRE : RM-06
 
         # 2. Lire l'étudiant (année, département, blocage).
         etudiant = self.depot.lire_etudiant(demande.etudiant)
@@ -57,7 +61,7 @@ class ServiceDemandes:
         if self.depot.lire_entreprise(demande.entreprise) is None:
             raise RegleNonRespectee(f"L'entreprise {demande.entreprise} n'existe pas : "
                                     "une chargée des stages doit d'abord l'ajouter.")
-        # À FAIRE : RM-08 et RM-09 (400) ; RM-03, RM-04, RM-05 et RM-07 (409), avec RM-11 pour ce qui compte.
+        # À FAIRE : RM-08 et RM-09 (400) ; RM-03, RM-04, RM-05 et RM-07 (409)
 
         # 4. Au moins une règle non respectée ? 400 si l'une vient de la demande, sinon 409.
         if refus_400:
